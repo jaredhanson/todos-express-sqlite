@@ -1,0 +1,30 @@
+name: Docker Build and Push
+
+# Menentukan kapan aksi ini berjalan
+on:
+  push:
+    branches: [ "main" ] # Akan jalan otomatis saat ada push ke branch main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Mengambil kode dari repository GitHub
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # 2. Login ke Docker Hub menggunakan Secrets
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      # 3. Build image dan Push ke Docker Hub
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          # Ganti bagian ini sesuai dengan username Docker Hub Anda
+          tags: ${{ secrets.DOCKER_USERNAME }}/todos-express-sqlite:latest
